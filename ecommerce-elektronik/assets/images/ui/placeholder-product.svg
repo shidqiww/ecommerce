@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <rect width="600" height="400" fill="#f3f7fb"/>
+  <g fill="#d1e9ff">
+    <rect x="60" y="80" width="120" height="160" rx="8"/>
+    <rect x="200" y="40" width="140" height="220" rx="8"/>
+    <rect x="360" y="100" width="120" height="140" rx="8"/>
+  </g>
+  <text x="50%" y="88%" font-family="Segoe UI, Tahoma, Geneva, Verdana, sans-serif" font-size="20" fill="#9fbddf" text-anchor="middle">No Image Available</text>
+</svg>

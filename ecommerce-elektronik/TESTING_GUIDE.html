@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Fixes - Test & Verification</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { background: linear-gradient(90deg, #00a7ff, #00d1ff); min-height: 100vh; padding: 20px; }
+        .card { border: none; border-radius: 10px; }
+        .card-header { background: linear-gradient(90deg, #00a7ff, #00d1ff) !important; color: white; }
+        .fix-item { padding: 15px; margin: 10px 0; border-left: 4px solid #00a7ff; background: white; border-radius: 5px; }
+        .test-button { background: linear-gradient(90deg, #00a7ff, #00d1ff); border: none; color: white; }
+        .checkmark { color: green; font-weight: bold; }
+        .code { background: #f5f5f5; padding: 10px; border-radius: 5px; font-family: monospace; overflow-x: auto; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="card shadow-lg">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="bi bi-hammer"></i> Checkout Fixes & Testing Guide</h2>
+            </div>
+            <div class="card-body">
+                
+                <!-- Issue 1: Direct Purchase -->
+                <div class="fix-item">
+                    <h5><span class="checkmark">✓ FIXED</span> Direct Purchase (Beli Sekarang)</h5>
+                    <p class="text-muted mb-2"><strong>Problem:</strong> "Beli Sekarang" button always sent qty=1 regardless of quantity selected</p>
+                    <p class="text-muted mb-3"><strong>Solution:</strong> Added onsubmit handler to update qty from input field before form submission</p>
+                    
+                    <strong>Test Steps:</strong>
+                    <ol>
+                        <li>Go to <a href="customer/index.php" target="_blank">Product List</a></li>
+                        <li>Click any product to view details</li>
+                        <li>Use +/- buttons to change quantity to (e.g., 3)</li>
+                        <li>Click <strong>"Beli Sekarang"</strong> button</li>
+                        <li><span class="checkmark">✓ Verify:</span> Checkout shows quantity 3 (not 1)</li>
+                    </ol>
+                    
+                    <details class="mt-3">
+                        <summary><strong>View Code Changes</strong></summary>
+                        <div class="code mt-2">
+&lt;!-- OLD --&gt;<br>
+&lt;form method="POST" action="checkout.php"&gt;<br>
+&nbsp;&nbsp;&lt;input type="hidden" name="qty" value="1"&gt;<br>
+&lt;/form&gt;<br>
+<br>
+&lt;!-- NEW --&gt;<br>
+&lt;form method="POST" action="checkout.php" <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;onsubmit="document.querySelector('[data-buynow-qty]').value = document.getElementById('qty').value;"&gt;<br>
+&nbsp;&nbsp;&lt;input type="hidden" name="qty" value="1" data-buynow-qty&gt;<br>
+&lt;/form&gt;
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Issue 2: Address Selection -->
+                <div class="fix-item">
+                    <h5><span class="checkmark">✓ FIXED</span> Address Selection Not Working</h5>
+                    <p class="text-muted mb-2"><strong>Problem:</strong> Radio buttons for address selection were not clickable in checkout step 2</p>
+                    <p class="text-muted mb-3"><strong>Solution:</strong> Added click handler to entire address card + hover effects</p>
+                    
+                    <strong>Test Steps:</strong>
+                    <ol>
+                        <li>Go to product detail page and click "Beli Sekarang"</li>
+                        <li>In checkout, you should see step 2 (Pengiriman)</li>
+                        <li>You should see address options (e.g., "Rumah" and "Kantor")</li>
+                        <li><strong>Try clicking:</strong>
+                            <ul>
+                                <li>Click on the address card itself (not just the radio)</li>
+                                <li>Click on the address name or location</li>
+                                <li>Hover over the card (should change background color)</li>
+                            </ul>
+                        </li>
+                        <li><span class="checkmark">✓ Verify:</span> Radio button gets selected when you click anywhere on the card</li>
+                    </ol>
+                    
+                    <details class="mt-3">
+                        <summary><strong>View Code Changes</strong></summary>
+                        <div class="code mt-2">
+&lt;div class='form-check' onclick="document.getElementById('alamat_1').click();" style="cursor: pointer;"&gt;<br>
+&nbsp;&nbsp;&lt;input type='radio' name='id_alamat' id='alamat_1' value='1'&gt;<br>
+&nbsp;&nbsp;&lt;label&gt;Rumah&lt;/label&gt;<br>
+&lt;/div&gt;
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Issue 3: Quantity Input -->
+                <div class="fix-item">
+                    <h5><span class="checkmark">✓ FIXED</span> Cart Add & Quantity</h5>
+                    <p class="text-muted mb-2"><strong>Problem:</strong> "Tambah ke Keranjang" also used hardcoded qty=1</p>
+                    <p class="text-muted mb-3"><strong>Solution:</strong> Both buttons now properly pass the selected quantity</p>
+                    
+                    <strong>Test Steps:</strong>
+                    <ol>
+                        <li>Go to product detail page</li>
+                        <li>Change quantity to 5 using +/- buttons</li>
+                        <li>Click <strong>"Tambah ke Keranjang"</strong> button</li>
+                        <li><a href="customer/cart.php" target="_blank">Go to Cart</a></li>
+                        <li><span class="checkmark">✓ Verify:</span> Product shows qty 5 (not 1)</li>
+                    </ol>
+                </div>
+
+                <!-- Complete Checkout Flow -->
+                <div class="fix-item" style="border-left-color: #ffc107; background: #fffbea;">
+                    <h5><i class="bi bi-diagram-3"></i> Complete Checkout Flow Test</h5>
+                    <p class="text-muted mb-3">Test the entire flow from product to order confirmation:</p>
+                    
+                    <strong>Full Test Scenario:</strong>
+                    <ol>
+                        <li><strong>Start:</strong> <a href="customer/index.php" target="_blank" class="btn btn-sm test-button">Go to Products</a></li>
+                        <li>Find a product and click to view details</li>
+                        <li>Select quantity (e.g., 2)</li>
+                        <li>Click "Beli Sekarang" button</li>
+                        <li>In checkout page:
+                            <ul>
+                                <li><strong>Step 1 (Keranjang):</strong> Verify quantity is 2, click "Lanjut ke Pengiriman"</li>
+                                <li><strong>Step 2 (Pengiriman):</strong> Click on an address card to select it, select a courier (JNE/JT/Sicepat), click "Lanjut ke Pembayaran"</li>
+                                <li><strong>Step 3 (Pembayaran):</strong> Select payment method, if Bank Transfer upload fake image, click "Lanjut ke Konfirmasi"</li>
+                                <li><strong>Step 4 (Konfirmasi):</strong> Review all details, click "Konfirmasi & Proses Pesanan"</li>
+                            </ul>
+                        </li>
+                        <li><span class="checkmark">✓ Success:</span> You should see "Pesanan berhasil dibuat" message</li>
+                        <li>Check <a href="customer/riwayat_pesanan.php" target="_blank">Order History</a> to see your new order</li>
+                    </ol>
+                </div>
+
+                <!-- Database Check -->
+                <div class="fix-item" style="border-left-color: #28a745; background: #f0f8f4;">
+                    <h5><i class="bi bi-database"></i> Database Status</h5>
+                    <p class="text-muted mb-2"><strong>Alamat Table Structure:</strong></p>
+                    <div class="code">
+id_alamat (Primary Key) - Auto Increment<br>
+id_user (Foreign Key) - Links to users<br>
+nama_alamat - varchar(255) - Address name (e.g., "Rumah", "Kantor")<br>
+alamat - text - Full address<br>
+telepon - varchar(20) - Phone number
+                    </div>
+                    <p class="text-muted mt-3 mb-0"><strong>✓</strong> All columns exist and are properly configured</p>
+                </div>
+
+                <!-- Troubleshooting -->
+                <div class="alert alert-info mt-4">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Troubleshooting</h5>
+                    <p><strong>If address field still not working:</strong></p>
+                    <ul>
+                        <li>Make sure you're logged in (red "LOGIN" should be gone from navbar)</li>
+                        <li>Make sure you have at least one address saved in your profile</li>
+                        <li>Clear browser cache (Ctrl+Shift+Del)</li>
+                        <li>Try a different browser</li>
+                    </ul>
+                    <p><strong>If checkout doesn't show quantity:</strong></p>
+                    <ul>
+                        <li>Make sure JavaScript is enabled</li>
+                        <li>Check browser console for errors (F12 → Console tab)</li>
+                        <li>Try refreshing the page</li>
+                    </ul>
+                </div>
+
+                <!-- Files Modified -->
+                <div class="alert alert-secondary mt-4">
+                    <h5><i class="bi bi-file-earmark-code"></i> Modified Files</h5>
+                    <ul class="mb-0">
+                        <li><code>views/product/detail.php</code> - Added onsubmit handlers for qty</li>
+                        <li><code>customer/checkout.php</code> - Enhanced address selection with click handler</li>
+                        <li><code>customer/checkout_process.php</code> - Added direct purchase handling</li>
+                    </ul>
+                </div>
+
+                <!-- Summary -->
+                <div class="alert alert-success mt-4">
+                    <h5><i class="bi bi-check-circle"></i> Summary</h5>
+                    <p class="mb-2">All three issues have been fixed:</p>
+                    <ul class="mb-0">
+                        <li>✓ "Beli Sekarang" now uses selected quantity</li>
+                        <li>✓ Address cards are now fully clickable</li>
+                        <li>✓ Direct purchase flow is fully functional</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <p class="text-white">
+                <a href="customer/index.php" class="btn test-button me-2"><i class="bi bi-shop"></i> Go to Shop</a>
+                <a href="customer/profile.php" class="btn test-button me-2"><i class="bi bi-person"></i> My Profile</a>
+                <a href="customer/riwayat_pesanan.php" class="btn test-button"><i class="bi bi-receipt"></i> Order History</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
