@@ -1,0 +1,5 @@
+di proses checkout tambahkan layanan ongkir, voucher, dll
+untuk customer buatkan landing page, jika ingin pesan barang baru harus login
+pengembalian produk jika customer ingin mengembalikan produk dengan jangka 3 hari
+tambahin promo di panel admin
+tambahkan metode pembayaran dan metode pengiriman
